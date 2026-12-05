@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كان وأخواتها - شرح وتمارين تفاعلية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --verb: #7c3aed;
+      --verb-bg: #f3e8ff;
+      --noun: #0284c7;
+      --noun-bg: #e0f2fe;
+      --pred: #ea580c;
+      --pred-bg: #ffedd5;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 16px 60px;
+    }
+
+    /* شريط مفتاح الألوان الثابت */
+    .legend-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      margin-bottom: 18px;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-verb { background: var(--verb-bg); color: var(--verb); }
+    .pill-noun { background: var(--noun-bg); color: var(--noun); }
+    .pill-pred { background: var(--pred-bg); color: var(--pred); }
+
+    .student-badge {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 5px 12px;
+      border-radius: 10px;
+    }
+
+    /* بطاقة الترحيب وتسجيل الاسم */
+    .hero {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      border-radius: 22px;
+      padding: 26px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.22);
+    }
+
+    .hero h1 { margin: 0 0 6px; font-size: 1.7rem; }
+    .hero p { margin: 0; opacity: 0.92; font-size: 1rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1.22rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* نموذج الاسم */
+    .name-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .name-box input {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .name-box input:focus { border-color: var(--verb); }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary { background: var(--verb); color: #fff; }
+    .btn-primary:hover { background: #6d28d9; }
+    .btn-outline { background: #f1f5f9; color: var(--text); }
+    .btn-outline:hover { background: #e2e8f0; }
+
+    /* مختبر قبل وبعد */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: #f1f5f9;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 7px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--verb-bg);
+      color: var(--verb);
+      border-color: var(--verb);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .sentence-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fcfdff;
+    }
+
+    .sentence-box h4 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .big-sentence {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .w-verb { background: var(--verb-bg); color: var(--verb); padding: 2px 10px; border-radius: 10px; }
+    .w-noun { background: var(--noun-bg); color: var(--noun); padding: 2px 10px; border-radius: 10px; }
+    .w-pred { background: var(--pred-bg); color: var(--pred); padding: 2px 10px; border-radius: 10px; }
+
+    /* بطاقات أخوات كان */
+    .sisters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .sister-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .sister-item strong { color: var(--verb); font-size: 1.1rem; }
+    .sister-item .meaning { font-size: 0.85rem; color: var(--muted); display: block; }
+    .sister-item .ex { font-size: 0.92rem; font-weight: 700; margin-top: 6px; }
+
+    /* قسم التمارين */
+    .quiz-locked {
+      text-align: center;
+      padding: 28px 16px;
+      background: #f8fafc;
+      border-radius: 16px;
+      border: 1px dashed #cbd5e1;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .level-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--verb), var(--noun));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .q-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .q-prompt {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .q-sentence {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .opt-btn {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--verb);
+      background: #faf5ff;
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #14532d;
+    }
+
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err);
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback.ok { display: block; background: var(--ok-bg); color: #14532d; }
+    .feedback.err { display: block; background: var(--err-bg); color: #7f1d1d; }
+
+    .result-screen {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .score-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--verb-bg);
+      color: var(--verb);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-weight: 800;
+      border: 4px solid var(--verb);
+    }
+
+    .sync-status {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn:focus-visible, .btn:focus-visible, .tab-btn:focus-visible, .name-box input:focus-visible {
+      outline: 3px solid #a78bfa; outline-offset: 2px;
+    }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- مفتاح الألوان الثابت -->
+  <div class="legend-bar">
+    <div class="legend-items">
+      <span class="pill pill-verb">🟣 الفعل الناسخ</span>
+      <span class="pill pill-noun">🔵 اسمها (مرفوع)</span>
+      <span class="pill pill-pred">🟠 خبرها (منصوب)</span>
+    </div>
+    <div class="student-badge" id="studentBadge">لم يُسجَّل الاسم بعد</div>
+  </div>
+
+  <!-- الترويسة -->
+  <div class="hero">
+    <h1>درس: كان وأخواتها (للصف الأول المتوسط)</h1>
+    <p>تعلّم القاعدة بالألوان، ثم أكمل المستويات الأربعة لتسجيل نتيجتك للمعلم.</p>
+  </div>
+
+  <!-- تسجيل اسم الطالب فقط -->
+  <div class="card" id="loginCard">
+    <h2 class="section-title">👤 اكتب اسمك للبدء وتسجيل درجاتك</h2>
+    <div class="name-box">
+      <select id="studentClassSelect" style="padding:12px 14px;border-radius:12px;border:2px solid #cbd5e1;font-weight:700;font-size:1rem;background:#fff;"><option value="">اختر فصلك…</option><option>أول متوسط أ</option><option>أول متوسط ب</option><option>أول متوسط ج</option></select>
+      <input type="text" id="studentNameInput" autocomplete="off" placeholder="اكتب اسمك الثلاثي هنا..." maxlength="60" />
+      <button class="btn btn-primary" onclick="startSession()">ابدأ التعلّم والتمارين</button>
+    </div>
+    <p id="nameError" style="color: var(--err); font-weight: 700; margin: 8px 0 0; display: none;">
+      يرجى كتابة اسمك أولاً (حرفان على الأقل).
+    </p>
+  </div>
+
+  <!-- الجزء 1: مختبر قبل وبعد -->
+  <div class="card">
+    <h2 class="section-title">🔬 1. مختبر «قبل وبعد» (لاحظ كيف تتغير الحركة)</h2>
+    <div class="tabs" id="labTabs">
+      <button class="tab-btn active" onclick="selectLab(0, this)">المفرد</button>
+      <button class="tab-btn" onclick="selectLab(1, this)">المثنى</button>
+      <button class="tab-btn" onclick="selectLab(2, this)">جمع المذكر السالم</button>
+      <button class="tab-btn" onclick="selectLab(3, this)">جمع المؤنث السالم</button>
+    </div>
+
+    <div class="compare-grid">
+      <div class="sentence-box">
+        <h4>قبل دخول «كان» (مبتدأ + خبر)</h4>
+        <div class="big-sentence" id="beforeSentence"></div>
+        <div id="beforeNote" style="font-size: 0.92rem; color: var(--muted);"></div>
+      </div>
+      <div class="sentence-box" style="border-color: #c4b5fd;">
+        <h4>بعد دخول «كان أو أختها»</h4>
+        <div class="big-sentence" id="afterSentence"></div>
+        <div id="afterNote" style="font-size: 0.92rem; color: var(--verb); font-weight: 700;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- الجزء 2: أخوات كان -->
+  <div class="card">
+    <h2 class="section-title">📚 2. أخوات «كان» ومعانيها</h2>
+    <div class="sisters-grid">
+      <div class="sister-item"><strong>كانَ</strong><span class="meaning">التوقيت في الماضي</span><div class="ex"><span class="w-verb">كانَ</span> <span class="w-noun">البحرُ</span> <span class="w-pred">هادئاً</span></div></div>
+      <div class="sister-item"><strong>أصبحَ</strong><span class="meaning">التوقيت في الصباح</span><div class="ex"><span class="w-verb">أصبحَ</span> <span class="w-noun">الطالبُ</span> <span class="w-pred">نشيطاً</span></div></div>
+      <div class="sister-item"><strong>أضحى</strong><span class="meaning">التوقيت في الضحى</span><div class="ex"><span class="w-verb">أضحى</span> <span class="w-noun">الجوُّ</span> <span class="w-pred">دافئاً</span></div></div>
+      <div class="sister-item"><strong>أمسى</strong><span class="meaning">التوقيت في المساء</span><div class="ex"><span class="w-verb">أمسى</span> <span class="w-noun">الشارعُ</span> <span class="w-pred">مضيئاً</span></div></div>
+      <div class="sister-item"><strong>باتَ</strong><span class="meaning">التوقيت في الليل</span><div class="ex"><span class="w-verb">باتَ</span> <span class="w-noun">الحارسُ</span> <span class="w-pred">يقظاً</span></div></div>
+      <div class="sister-item"><strong>صارَ</strong><span class="meaning">التحوّل من حال لحال</span><div class="ex"><span class="w-verb">صارَ</span> <span class="w-noun">الماءُ</span> <span class="w-pred">ثلجاً</span></div></div>
+      <div class="sister-item"><strong>ظلَّ</strong><span class="meaning">الاستمرار طوال النهار</span><div class="ex"><span class="w-verb">ظلَّ</span> <span class="w-noun">المطرُ</span> <span class="w-pred">غزيراً</span></div></div>
+      <div class="sister-item"><strong>ليسَ</strong><span class="meaning">النفي</span><div class="ex"><span class="w-verb">ليسَ</span> <span class="w-noun">الكسلُ</span> <span class="w-pred">محموداً</span></div></div>
+    </div>
+  </div>
+
+  <!-- الجزء 3: التمارين التفاعلية المتدرجة -->
+  <div class="card" id="quizSection">
+    <h2 class="section-title">🎯 3. التمارين التفاعلية (16 سؤالاً متدرجاً)</h2>
+
+    <div id="quizLocked" class="quiz-locked">
+      🔒 اكتب اسمك في الأعلى واضغط «ابدأ التعلّم والتمارين» لفتح الأسئلة وتسجيل نقاطك.
+    </div>
+
+    <div id="quizActive" style="display: none;">
+      <div class="level-header">
+        <span class="pill pill-verb" id="levelBadge">المستوى 1: التعرّف البصري</span>
+        <span style="font-weight: 800;">النقاط: <span id="scoreText">0</span> / 160</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
+
+      <div id="questionArea" class="q-card">
+        <div class="q-prompt" id="qPrompt"></div>
+        <div class="q-sentence" id="qSentence"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+        <div style="margin-top: 16px; text-align: left;">
+          <button class="btn btn-primary" id="nextBtn" style="display: none;" onclick="nextQuestion()">السؤال التالي ⬅</button>
+        </div>
+      </div>
+
+      <div id="resultArea" class="result-screen" style="display: none;">
+        <div class="score-circle">
+          <span style="font-size: 1.7rem;" id="finalScore">0</span>
+          <span style="font-size: 0.85rem;">من 160</span>
+        </div>
+        <h3 id="resultHeading" style="margin: 0 0 6px;"></h3>
+        <p id="resultSub" style="color: var(--muted); margin: 0 0 10px;"></p>
+        <div id="syncStatus" class="sync-status"></div>
+        <div style="margin-top: 14px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-outline" id="retrySyncBtn" style="display: none;" onclick="submitResultsToSupabase()">إعادة إرسال النتيجة</button>
+          <button class="btn btn-primary" onclick="restartQuiz()">إعادة المحاولة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================
+  // ضع هنا رابط مشروعك ومفتاح ANON PUBLIC من إعدادات Supabase
+  // =========================================================
+  const SUPABASE_URL = "https://xrxhjntjvxnjobjxwkvi.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_RFb-MBUE-HyiUjMJmVEdQg_StMJn5pa";
+
+  const labExamples = [
+    {
+      before: ['<span class="w-noun">الجوُّ</span>', '<span class="w-pred">جميلٌ</span>'],
+      beforeNote: 'المبتدأ مرفوع بالضمة، والخبر مرفوع بالضمة.',
+      after: ['<span class="w-verb">كانَ</span>', '<span class="w-noun">الجوُّ</span>', '<span class="w-pred">جميلاً</span>'],
+      afterNote: 'بقي الاسم مرفوعاً بالضمة، وتحوّل الخبر إلى منصوب بالفتحة.'
+    },
+    {
+      before: ['<span class="w-noun">الطالبانِ</span>', '<span class="w-pred">مجتهدانِ</span>'],
+      beforeNote: 'المثنى يُرفع بالألف في المبتدأ والخبر.',
+      after: ['<span class="w-verb">أصبحَ</span>', '<span class="w-noun">الطالبانِ</span>', '<span class="w-pred">مجتهدَينِ</span>'],
+      afterNote: 'بقي الاسم مرفوعاً بالألف، ونُصب الخبر بالياء لأنه مثنى.'
+    },
+    {
+      before: ['<span class="w-noun">اللاعبونَ</span>', '<span class="w-pred">مستعدّونَ</span>'],
+      beforeNote: 'جمع المذكر السالم يُرفع بالواو.',
+      after: ['<span class="w-verb">صارَ</span>', '<span class="w-noun">اللاعبونَ</span>', '<span class="w-pred">مستعدّينَ</span>'],
+      afterNote: 'بقي الاسم مرفوعاً بالواو، ونُصب الخبر بالياء لأنه جمع مذكر سالم.'
+    },
+    {
+      before: ['<span class="w-noun">الممرضاتُ</span>', '<span class="w-pred">ساهراتٌ</span>'],
+      beforeNote: 'جمع المؤنث السالم يُرفع بالضمة.',
+      after: ['<span class="w-verb">باتتِ</span>', '<span class="w-noun">الممرضاتُ</span>', '<span class="w-pred">ساهراتٍ</span>'],
+      afterNote: 'بقي الاسم مرفوعاً بالضمة، ونُصب الخبر بالكسرة نيابة عن الفتحة!'
+    }
+  ];
+
+  function selectLab(idx, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const item = labExamples[idx];
+    document.getElementById('beforeSentence').innerHTML = item.before.join(' ');
+    document.getElementById('beforeNote').textContent = item.beforeNote;
+    document.getElementById('afterSentence').innerHTML = item.after.join(' ');
+    document.getElementById('afterNote').textContent = item.afterNote;
+  }
+  selectLab(0, document.querySelector('.tab-btn'));
+
+  // بنك الأسئلة الـ 16 متدرجة في 4 مستويات
+  const questions = [
+    // المستوى 1: التعرّف البصري
+    { level: 1, levelName: 'المستوى 1: التعرّف على الأركان', prompt: 'حدد الفعل الناسخ في الجملة التالية:', sentence: 'أصبحَ الجوُّ معتدلاً.', options: ['أصبحَ', 'الجوُّ', 'معتدلاً'], answer: 'أصبحَ', explain: '«أصبحَ» من أخوات كان، وهو الفعل الناسخ.' },
+    { level: 1, levelName: 'المستوى 1: التعرّف على الأركان', prompt: 'حدد اسم «صار» في الجملة التالية:', sentence: 'صارَ العنبُ زبيباً.', options: ['صارَ', 'العنبُ', 'زبيباً'], answer: 'العنبُ', explain: '«العنبُ» اسم صار مرفوع وعلامة رفعه الضمة.' },
+    { level: 1, levelName: 'المستوى 1: التعرّف على الأركان', prompt: 'حدد خبر «ليس» في الجملة التالية:', sentence: 'ليسَ الكذبُ نافعاً.', options: ['ليسَ', 'الكذبُ', 'نافعاً'], answer: 'نافعاً', explain: '«نافعاً» خبر ليس منصوب وعلامة نصبه الفتحة.' },
+    { level: 1, levelName: 'المستوى 1: التعرّف على الأركان', prompt: 'ما الفعل الذي يفيد النفي من أخوات كان؟', sentence: 'اختر الفعل المناسب:', options: ['باتَ', 'ليسَ', 'أضحى'], answer: 'ليسَ', explain: '«ليسَ» فعل ناسخ يفيد النفي.' },
+
+    // المستوى 2: الضبط والحركات
+    { level: 2, levelName: 'المستوى 2: اختيار الحركة الصحيحة', prompt: 'اختر الكلمة المضبوطة بشكل صحيح:', sentence: 'كانَ القمرُ ..........', options: ['منيراً', 'منيرٌ', 'منيرٍ'], answer: 'منيراً', explain: 'خبر كان منصوب وعلامة نصبه الفتحة: منيراً.' },
+    { level: 2, levelName: 'المستوى 2: اختيار الحركة الصحيحة', prompt: 'اختر الاسم المضبوط بشكل صحيح:', sentence: 'أمسى .......... متعباً.', options: ['المسافرَ', 'المسافرُ', 'المسافرِ'], answer: 'المسافرُ', explain: 'اسم أمسى مرفوع وعلامة رفعه الضمة: المسافرُ.' },
+    { level: 2, levelName: 'المستوى 2: اختيار الحركة الصحيحة', prompt: 'اختر خبر «ظلّ» المناسب للمثنى:', sentence: 'ظلَّ الصديقانِ ..........', options: ['متعاونانِ', 'متعاونَينِ', 'متعاونونَ'], answer: 'متعاونَينِ', explain: 'خبر ظلّ منصوب بالياء لأنه مثنى.' },
+    { level: 2, levelName: 'المستوى 2: اختيار الحركة الصحيحة', prompt: 'اختر خبر «أصبح» المناسب لجمع المذكر السالم:', sentence: 'أصبحَ المهندسونَ ..........', options: ['بارعونَ', 'بارعينَ', 'بارعانِ'], answer: 'بارعينَ', explain: 'خبر أصبح منصوب بالياء لأنه جمع مذكر سالم.' },
+
+    // المستوى 3: تحويل الجمل
+    { level: 3, levelName: 'المستوى 3: إدخال كان وأخواتها', prompt: 'أدخل «أصبح» على الجملة: (السماءُ صافيةٌ)', sentence: 'اختر الجملة الصحيحة بعد التغيير:', options: ['أصبحتِ السماءُ صافيةً', 'أصبحتِ السماءَ صافيةٌ', 'أصبحتِ السماءُ صافيةٌ'], answer: 'أصبحتِ السماءُ صافيةً', explain: 'يبقى الاسم مرفوعاً (السماءُ) ويُنصب الخبر (صافيةً).' },
+    { level: 3, levelName: 'المستوى 3: إدخال كان وأخواتها', prompt: 'أدخل «صار» على الجملة: (المجتهدون فائزون)', sentence: 'اختر الجملة الصحيحة بعد التغيير:', options: ['صارَ المجتهدين فائزون', 'صارَ المجتهدون فائزين', 'صارَ المجتهدون فائزون'], answer: 'صارَ المجتهدون فائزين', explain: 'اسم صار مرفوع بالواو (المجتهدون)، وخبرها منصوب بالياء (فائزين).' },
+    { level: 3, levelName: 'المستوى 3: إدخال كان وأخواتها', prompt: 'أدخل «باتت» على الجملة: (الطالباتُ مستعداتٌ)', sentence: 'اختر الجملة الصحيحة بعد التغيير:', options: ['باتتِ الطالباتُ مستعداتٍ', 'باتتِ الطالباتُ مستعداتٌ', 'باتتِ الطالباتِ مستعداتٌ'], answer: 'باتتِ الطالباتُ مستعداتٍ', explain: 'جمع المؤنث السالم يُنصب بالكسرة نيابة عن الفتحة (مستعداتٍ).' },
+    { level: 3, levelName: 'المستوى 3: إدخال كان وأخواتها', prompt: 'احذف «كان» من الجملة: (كانَ الكتابانِ مفيدَينِ)', sentence: 'كيف تعود الجملة الاسمية؟', options: ['الكتابانِ مفيدانِ', 'الكتابَينِ مفيدانِ', 'الكتابانِ مفيدَينِ'], answer: 'الكتابانِ مفيدانِ', explain: 'عند حذف كان يعود المبتدأ والخبر مرفوعين بالألف.' },
+
+    // المستوى 4: الإعراب التطبيقي
+    { level: 4, levelName: 'المستوى 4: الإعراب المتقدم', prompt: 'ما إعراب كلمة (نشيطاً) في جملة: أصبحَ العاملُ نشيطاً؟', sentence: 'اختر الإعراب الأدق:', options: ['خبر أصبح منصوب بالفتحة', 'اسم أصبح مرفوع بالضمة', 'فاعل مرفوع بالضمة'], answer: 'خبر أصبح منصوب بالفتحة', explain: 'نشيطاً: خبر أصبح منصوب وعلامة نصبه الفتحة الظاهرة.' },
+    { level: 4, levelName: 'المستوى 4: الإعراب المتقدم', prompt: 'ما علامة نصب الخبر في جملة: كانتِ الأمهاتُ رحيماتٍ؟', sentence: 'اختر العلامة الصحيحة:', options: ['الكسرة نيابة عن الفتحة', 'الفتحة الظاهرة', 'الياء'], answer: 'الكسرة نيابة عن الفتحة', explain: 'لأن «رحيماتٍ» جمع مؤنث سالم.' },
+    { level: 4, levelName: 'المستوى 4: الإعراب المتقدم', prompt: 'ما علامة رفع الاسم في جملة: باتَ الحارسانِ ساهرَينِ؟', sentence: 'اختر العلامة الصحيحة:', options: ['الألف لأنه مثنى', 'الضمة الظاهرة', 'الواو'], answer: 'الألف لأنه مثنى', explain: '«الحارسانِ» اسم بات مرفوع وعلامة رفعه الألف لأنه مثنى.' },
+    { level: 4, levelName: 'المستوى 4: الإعراب المتقدم', prompt: 'اكتشف الجملة الصحيحة نحوياً من بين الجمل الآتية:', sentence: 'اختر الجملة الخالية من الأخطاء:', options: ['ليسَ المتفوقون مهملين', 'ليسَ المتفوقين مهملون', 'ليسَ المتفوقون مهملون'], answer: 'ليسَ المتفوقون مهملين', explain: 'المتفوقون: اسم ليس مرفوع بالواو، ومهملين: خبر ليس منصوب بالياء.' }
+  ];
+
+  let studentName = '';
+  let studentClass = '';
+  let clientId = '';
+  let currentIdx = 0;
+  let score = 0;
+  let startTime = 0;
+  let recordedAnswers = [];
+  let answered = false;
+  let quizRunning = false;
+  let savedAttemptId = null;
+  let answersSaved = false;
+  let sending = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  function cleanName(s) {
+    return s.replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  $('studentNameInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') startSession();
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (quizRunning) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  function startSession() {
+    const name = cleanName($('studentNameInput').value);
+    if (name.length < 2) {
+      $('nameError').style.display = 'block';
+      return;
+    }
+    studentClass = $('studentClassSelect').value;
+    if (!studentClass) { $('nameError').textContent = 'يرجى اختيار الفصل.'; $('nameError').style.display = 'block'; return; }
+    $('nameError').style.display = 'none';
+    studentName = name;
+    $('studentBadge').textContent = '👤 الطالب: ' + studentName;
+    $('loginCard').style.display = 'none';
+    $('quizLocked').style.display = 'none';
+    $('quizActive').style.display = 'block';
+    resetState();
+    renderQuestion();
+  }
+
+  function resetState() {
+    currentIdx = 0;
+    score = 0;
+    recordedAnswers = [];
+    answered = false;
+    savedAttemptId = null;
+    answersSaved = false;
+    sending = false;
+    clientId = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }));
+    quizRunning = true;
+    startTime = Date.now();
+  }
+
+  function renderQuestion() {
+    const q = questions[currentIdx];
+    answered = false;
+    $('levelBadge').textContent = q.levelName;
+    $('scoreText').textContent = score;
+    $('progressBar').style.width = ((currentIdx / questions.length) * 100) + '%';
+    $('qPrompt').textContent = `السؤال ${currentIdx + 1} من ${questions.length}: ${q.prompt}`;
+    $('qSentence').textContent = q.sentence;
+
+    const fb = $('feedbackBox');
+    fb.className = 'feedback';
+    fb.textContent = '';
+    $('nextBtn').style.display = 'none';
+
+    const grid = $('optionsGrid');
+    grid.innerHTML = '';
+    shuffle(q.options).forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => handleAnswer(opt, btn));
+      grid.appendChild(btn);
+    });
+  }
+
+  function handleAnswer(selected, btnEl) {
+    if (answered) return;
+    answered = true;
+    const q = questions[currentIdx];
+    const buttons = document.querySelectorAll('.opt-btn');
+    buttons.forEach((b) => (b.disabled = true));
+
+    const isCorrect = selected === q.answer;
+    if (isCorrect) {
+      score += 10;
+      btnEl.classList.add('correct');
+    } else {
+      btnEl.classList.add('wrong');
+      buttons.forEach((b) => { if (b.textContent === q.answer) b.classList.add('correct'); });
+    }
+
+    $('scoreText').textContent = score;
+    $('progressBar').style.width = (((currentIdx + 1) / questions.length) * 100) + '%';
+
+    recordedAnswers.push({
+      level_num: q.level,
+      question_num: currentIdx + 1,
+      question_text: `${q.prompt} (${q.sentence})`,
+      student_answer: selected,
+      correct_answer: q.answer,
+      is_correct: isCorrect
+    });
+
+    const fb = $('feedbackBox');
+    fb.className = 'feedback ' + (isCorrect ? 'ok' : 'err');
+    fb.textContent = (isCorrect ? '✔ أحسنت! ' : '✘ إجابة غير صحيحة. ') + q.explain;
+
+    const nextBtn = $('nextBtn');
+    nextBtn.textContent = currentIdx === questions.length - 1 ? 'إنهاء وإرسال النتيجة للمعلم ✔' : 'السؤال التالي ⬅';
+    nextBtn.style.display = 'inline-block';
+    nextBtn.focus();
+  }
+
+  function nextQuestion() {
+    if (!answered) return;
+    currentIdx++;
+    if (currentIdx < questions.length) renderQuestion();
+    else finishQuiz();
+  }
+
+  function finishQuiz() {
+    quizRunning = false;
+    $('progressBar').style.width = '100%';
+    $('questionArea').style.display = 'none';
+    $('resultArea').style.display = 'block';
+
+    const correctCount = recordedAnswers.filter((a) => a.is_correct).length;
+    $('finalScore').textContent = score;
+    $('resultHeading').textContent = `أحسنت يا ${studentName}!`;
+    $('resultSub').textContent = `أجبت إجابة صحيحة عن ${correctCount} من أصل ${questions.length} سؤالاً.`;
+    submitResultsToSupabase();
+  }
+
+  async function fetchT(url, options, ms = 15000) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    try { return await fetch(url, { ...options, signal: ctrl.signal }); }
+    finally { clearTimeout(t); }
+  }
+
+  function setStatus(bg, color, text) {
+    const el = $('syncStatus');
+    el.style.background = bg;
+    el.style.color = color;
+    el.textContent = text;
+  }
+
+  async function submitResultsToSupabase() {
+    if (sending) return;
+    const retryBtn = $('retrySyncBtn');
+    retryBtn.style.display = 'none';
+    sending = true;
+    setStatus('#e0f2fe', '#075985', '⏳ جارٍ إرسال نتيجتك وإجاباتك إلى المعلم...');
+    try {
+      const res = await fetchT(`${SUPABASE_URL}/rest/v1/rpc/submit_attempt`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({
+          p_client_id: clientId,
+          p_student_name: studentName,
+          p_class_name: studentClass,
+          p_duration_seconds: Math.max(1, Math.round((Date.now() - startTime) / 1000)),
+          p_answers: recordedAnswers
+        })
+      });
+      if (!res.ok) throw new Error('rpc ' + res.status);
+      setStatus('#dcfce7', '#14532d', '✅ تم إرسال درجتك وتفاصيل إجاباتك إلى المعلم بنجاح!');
+    } catch (err) {
+      setStatus('#fee2e2', '#7f1d1d', '❌ تعذّر الإرسال. تحقق من الإنترنت ثم اضغط «إعادة إرسال النتيجة».');
+      retryBtn.style.display = 'inline-block';
+    } finally {
+      sending = false;
+    }
+  }
+
+  function restartQuiz() {
+    resetState();
+    $('resultArea').style.display = 'none';
+    $('syncStatus').textContent = '';
+    $('syncStatus').style.background = 'transparent';
+    $('retrySyncBtn').style.display = 'none';
+    $('questionArea').style.display = 'block';
+    renderQuestion();
+  }
+</script>
+</body>
+</html>

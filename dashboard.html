@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم المعلم | نتائج درس كان وأخواتها</title>
+
+  <!-- الخطوط العربية (Cairo & Tajawal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- مكتبة Supabase الرسمية v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            nasikh: {
+              DEFAULT: '#7C3AED',
+              light: '#F3E8FF',
+              border: '#C4B5FD',
+              dark: '#5B21B6',
+            },
+            ism: {
+              DEFAULT: '#2563EB',
+              light: '#DBEAFE',
+              border: '#93C5FD',
+              dark: '#1E40AF',
+            },
+            khabar: {
+              DEFAULT: '#EA580C',
+              light: '#FFEDD5',
+              border: '#FDBA74',
+              dark: '#9A3412',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* شريط التمرير المخصص */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <!-- الهوية والعنوان -->
+      <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-purple-800 to-blue-700 flex items-center justify-center text-white font-black text-xl shadow-md">
+            📊
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-black text-slate-900 leading-tight">
+                لوحة تحكم المعلم
+              </h1>
+              <span id="connection-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+                وضع المعاينة التجريبي
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-semibold">
+              تحليل نتائج وإجابات درس «كانَ وأخواتُها» • الصف الأول المتوسط
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- أزرار الإجراءات السريعة (تصدير CSV + إعدادات Supabase + تحديث) -->
+      <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2 w-full lg:w-auto">
+        <!-- زر تصدير ملخص الدرجات -->
+        <button onclick="exportSummaryCSV()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+          <span>📥</span>
+          <span>تصدير ملخص الدرجات (CSV)</span>
+        </button>
+
+        <!-- زر تصدير الإجابات التفصيلية -->
+        <button onclick="exportDetailedCSV()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+          <span>📑</span>
+          <span>تصدير الإجابات التفصيلية (CSV)</span>
+        </button>
+
+        <!-- زر تحديث البيانات -->
+        <button onclick="refreshData()" title="تحديث البيانات" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <!-- زر إعدادات Supabase -->
+        <button onclick="toggleSupabaseDrawer()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+          <span>⚙️</span>
+          <span>ربط Supabase</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شريط إشعارات مدمج (بديل alert) -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1 w-full">
+
+    <!-- شريط تنبيه وضع المعاينة ومفتاح الألوان -->
+    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-600">
+        <span class="text-lg">💡</span>
+        <p id="mode-description" class="font-medium">
+          أنت تستعرض حالياً <strong>بيانات تجريبية لـ 12 طالباً</strong> من الصف الأول المتوسط لاختبار جميع مزايا التحليل والتصدير. يمكنك الربط بقاعدة <strong>Supabase</strong> في أي وقت من الزر العلوي.
+        </p>
+      </div>
+
+      <!-- مفتاح الألوان النحوية الموحد -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <span class="px-2.5 py-1 rounded-lg bg-nasikh-light text-nasikh-dark border border-nasikh-border text-xs font-bold">● الفعل الناسخ</span>
+        <span class="px-2.5 py-1 rounded-lg bg-ism-light text-ism-dark border border-ism-border text-xs font-bold">● اسمها مرفوع</span>
+        <span class="px-2.5 py-1 rounded-lg bg-khabar-light text-khabar-dark border border-khabar-border text-xs font-bold">● خبرها منصوب</span>
+      </div>
+    </div>
+
+    <!-- 1. بطاقات الملخص الإحصائي (KPIs) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- إجمالي الطلاب المشاركين -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500">إجمالي الطلاب المشاركين</p>
+          <h2 id="kpi-total-students" class="text-3xl font-black text-slate-900 mt-1.5">0</h2>
+          <p id="kpi-total-attempts" class="text-xs font-semibold text-slate-500 mt-1">من أصل 0 محاولة مسجلة</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl font-bold">
+          👨‍🎓
+        </div>
+      </div>
+
+      <!-- متوسط الدرجات والنسبة المئوية -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500">متوسط الدرجات والنسبة</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <h2 id="kpi-avg-pct" class="text-3xl font-black text-purple-700">0%</h2>
+            <span id="kpi-avg-score" class="text-xs font-extrabold text-slate-500">(0 / 160)</span>
+          </div>
+          <p id="kpi-pass-rate" class="text-xs font-semibold text-emerald-600 mt-1">نسبة الإتقان (≥ 65%): 0%</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl font-bold">
+          📈
+        </div>
+      </div>
+
+      <!-- أعلى درجة محققة -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500">أعلى درجة محققة</p>
+          <h2 id="kpi-max-score" class="text-3xl font-black text-emerald-600 mt-1.5">0 / 160</h2>
+          <p id="kpi-top-student" class="text-xs font-semibold text-slate-600 mt-1 truncate max-w-[170px]">—</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-bold">
+          🏆
+        </div>
+      </div>
+
+      <!-- السؤال الأكثر صعوبة -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+        <div class="min-w-0 flex-1 pl-2">
+          <p class="text-xs font-bold text-slate-500">السؤال الأكثر صعوبة</p>
+          <h2 id="kpi-hardest-q-accuracy" class="text-2xl font-black text-orange-600 mt-1.5">دقة 0%</h2>
+          <p id="kpi-hardest-q-label" class="text-xs font-semibold text-slate-600 mt-1 line-clamp-2 leading-snug">—</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-2xl font-bold shrink-0">
+          ⚠️
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. تحليل أداء المستويات والأسئلة الأكثر حاجة للمراجعة -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- دقة الأداء حسب المستويات الأربعة (7 أعمدة) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-black text-slate-900">تحليل الدقة حسب مستويات الدرس</h3>
+            <p class="text-xs text-slate-500 font-medium">نسبة الإجابات الصحيحة للطلاب في كل مستوى تعليمي</p>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">4 مستويات</span>
+        </div>
+
+        <div id="levels-analytics-container" class="space-y-4">
+          <!-- تُحقن عبر JS -->
+        </div>
+      </div>
+
+      <!-- أبرز 4 أسئلة تحتاج مراجعة صفية (5 أعمدة) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-black text-slate-900">أسئلة تحتاج مراجعة في الحصة</h3>
+              <p class="text-xs text-slate-500 font-medium">الأسئلة الأقل دقة بين الطلاب لتوضيحها</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold">تنبيه تربوي</span>
+          </div>
+
+          <div id="hardest-questions-list" class="space-y-3">
+            <!-- تُحقن عبر JS -->
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 font-medium">
+          * يتم تحديث ترتيب الصعوبة تلقائياً بناءً على الفلاتر المحددة أدناه.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. جدول نتائج الطلاب مع البحث والفلترة والفرز -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div>
+          <h3 class="text-xl font-black text-slate-900">سجل نتائج ومحاولات الطلاب</h3>
+          <p class="text-xs text-slate-500 font-medium mt-0.5">
+            اضغط على <strong>«عرض الإجابات التفصيلية»</strong> لأي طالب لمعاينة إجاباته سؤالاً بسؤال
+          </p>
+        </div>
+
+        <!-- أدوات البحث والفلترة -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 w-full lg:w-auto">
+          <!-- بحث بالاسم أو الكود -->
+          <div class="relative">
+            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="بحث بالاسم أو الرمز..."
+              class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-100" />
+            <span class="absolute right-3 top-2.5 text-slate-400 text-sm">🔍</span>
+          </div>
+
+          <!-- فلتر الفصل / الشعبة -->
+          <select id="filter-class" onchange="applyFilters()"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-white focus:outline-none focus:border-purple-600">
+            <option value="all">جميع الفصول</option>
+            <option value="أول متوسط أ">أول متوسط أ</option>
+            <option value="أول متوسط ب">أول متوسط ب</option>
+            <option value="أول متوسط ج">أول متوسط ج</option>
+          </select>
+
+          <!-- فلتر مستوى الأداء -->
+          <select id="filter-status" onchange="applyFilters()"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-white focus:outline-none focus:border-purple-600">
+            <option value="all">جميع مستويات الأداء</option>
+            <option value="excellent">متفوق (85% فأكثر)</option>
+            <option value="good">جيد (65% – 84%)</option>
+            <option value="support">يحتاج دعم (أقل من 65%)</option>
+          </select>
+
+          <!-- فرز النتائج -->
+          <select id="filter-sort" onchange="applyFilters()"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-white focus:outline-none focus:border-purple-600">
+            <option value="score-desc">الترتيب: الأعلى درجة</option>
+            <option value="score-asc">الترتيب: الأقل درجة</option>
+            <option value="date-desc">الترتيب: الأحدث تسليماً</option>
+            <option value="name-asc">الترتيب: أبجدياً (أ - ي)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- الجدول المتجاوب -->
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-600">
+              <th class="py-3.5 px-4">اسم الطالب</th>
+              <th class="py-3.5 px-3">الرمز / الفصل</th>
+              <th class="py-3.5 px-3 text-center">المحاولة</th>
+              <th class="py-3.5 px-3 text-center">الدرجة والنسبة</th>
+              <th class="py-3.5 px-3 text-center">الوقت المستغرق</th>
+              <th class="py-3.5 px-3">تاريخ التسليم</th>
+              <th class="py-3.5 px-3 text-center">حالة الأداء</th>
+              <th class="py-3.5 px-4 text-center">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="students-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <!-- تُملأ ديناميكياً عبر JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- شريط أسفل الجدول -->
+      <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-semibold">
+        <span id="table-count-label">عرض 0 طالب</span>
+        <span>الدرجة الكاملة للتحدي: 160 نقطة (16 سؤالاً × 10 نقاط)</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       نافذة تفاصيل إجابات الطالب (Student Answer Details Modal)
+       ========================================================= -->
+  <div id="student-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 animate-fade-up overflow-hidden">
+      <!-- رأس النافذة -->
+      <div class="px-5 sm:px-7 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 id="modal-student-name" class="text-lg sm:text-xl font-black text-slate-900">اسم الطالب</h3>
+            <span id="modal-student-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold">متفوق</span>
+          </div>
+          <p id="modal-student-meta" class="text-xs text-slate-500 font-semibold mt-1">
+            الرمز: — | الفصل: — | المحاولة: — | التاريخ: —
+          </p>
+        </div>
+
+        <button onclick="closeStudentModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 flex items-center justify-center font-black transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- ملخص سريع داخل النافذة -->
+      <div class="px-5 sm:px-7 py-3.5 bg-white border-b border-slate-100 grid grid-cols-3 gap-3 text-center">
+        <div class="p-2.5 rounded-2xl bg-purple-50 border border-purple-100">
+          <span class="text-[11px] font-bold text-purple-700 block">الدرجة النهائية</span>
+          <span id="modal-score-val" class="text-base sm:text-lg font-black text-purple-950">0 / 160</span>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+          <span class="text-[11px] font-bold text-emerald-700 block">الإجابات الصحيحة</span>
+          <span id="modal-correct-count" class="text-base sm:text-lg font-black text-emerald-950">0 من 16</span>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-blue-50 border border-blue-100">
+          <span class="text-[11px] font-bold text-blue-700 block">مدة الحل</span>
+          <span id="modal-duration-val" class="text-base sm:text-lg font-black text-blue-950">0 د</span>
+        </div>
+      </div>
+
+      <!-- قائمة الأسئلة وإجابات الطالب -->
+      <div id="modal-answers-list" class="p-5 sm:p-7 overflow-y-auto space-y-3 flex-1 bg-slate-50/60">
+        <!-- تُحقن الأسئلة ديناميكياً -->
+      </div>
+
+      <!-- تذييل النافذة -->
+      <div class="px-5 sm:px-7 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button id="modal-export-single-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold transition">
+          📥 تصدير تقرير هذا الطالب (CSV)
+        </button>
+        <button onclick="closeStudentModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">
+          إغلاق النافذة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       نافذة إعدادات الربط مع Supabase (Supabase Connection Drawer)
+       ========================================================= -->
+  <div id="supabase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 animate-fade-up overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">⚡</span>
+          <h3 class="text-base sm:text-lg font-black">إعدادات الربط مع Supabase</h3>
+        </div>
+        <button onclick="toggleSupabaseDrawer()" class="text-slate-300 hover:text-white font-black text-lg">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4 text-right">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          أدخل بيانات مشروعك في <strong>Supabase</strong> لجلب نتائج الطلاب الحقيقية من جدولي <code class="bg-slate-100 px-1.5 py-0.5 rounded text-purple-700 font-bold">student_attempts</code> و <code class="bg-slate-100 px-1.5 py-0.5 rounded text-purple-700 font-bold">student_answers</code>.
+        </p>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">رابط المشروع (SUPABASE_URL)</label>
+          <input type="url" id="sb-url-input" dir="ltr" placeholder="https://xyzcompany.supabase.co"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:outline-none focus:border-purple-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">المفتاح العام (SUPABASE_ANON_KEY)</label>
+          <input type="password" id="sb-key-input" dir="ltr" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:outline-none focus:border-purple-600" />
+        </div>
+
+        <!-- تسجيل دخول المعلم (اختياري لتجاوز سياسة RLS) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">تسجيل دخول المعلم (Supabase Auth)</span>
+            <span class="text-[11px] text-slate-500">مطلوب إذا كانت القراءة محمية بـ RLS</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="email" id="sb-email-input" dir="ltr" placeholder="teacher@school.edu.sa"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-white focus:outline-none focus:border-purple-600" />
+            <input type="password" id="sb-pass-input" dir="ltr" placeholder="كلمة مرور المعلم"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-white focus:outline-none focus:border-purple-600" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button onclick="switchToDemoMode()" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">
+            العودة للوضع التجريبي
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button onclick="toggleSupabaseDrawer()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+              إلغاء
+            </button>
+            <button onclick="connectSupabase()" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-extrabold shadow transition">
+              حفظ والاتصال الآن ⚡
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       المنطق البرمجي الكامل للوحة التحكم
+       ========================================================= -->
+  <script>
+    // 1. تعريف بنك الأسئلة المرجعي لدرس "كان وأخواتها" (16 سؤالاً عبر 4 مستويات)
+    const QUESTION_CATALOG = [
+  {
+    "id": 1,
+    "level": 1,
+    "levelName": "المستوى 1: التعرّف على الأركان",
+    "text": "حدد الفعل الناسخ في الجملة التالية: أصبحَ الجوُّ معتدلاً.",
+    "correctAnswer": "أصبحَ",
+    "tag": "nasikh"
+  },
+  {
+    "id": 2,
+    "level": 1,
+    "levelName": "المستوى 1: التعرّف على الأركان",
+    "text": "حدد اسم «صار» في الجملة التالية: صارَ العنبُ زبيباً.",
+    "correctAnswer": "العنبُ",
+    "tag": "ism"
+  },
+  {
+    "id": 3,
+    "level": 1,
+    "levelName": "المستوى 1: التعرّف على الأركان",
+    "text": "حدد خبر «ليس» في الجملة التالية: ليسَ الكذبُ نافعاً.",
+    "correctAnswer": "نافعاً",
+    "tag": "khabar"
+  },
+  {
+    "id": 4,
+    "level": 1,
+    "levelName": "المستوى 1: التعرّف على الأركان",
+    "text": "ما الفعل الذي يفيد النفي من أخوات كان؟ اختر الفعل المناسب:",
+    "correctAnswer": "ليسَ",
+    "tag": "nasikh"
+  },
+  {
+    "id": 5,
+    "level": 2,
+    "levelName": "المستوى 2: اختيار الحركة الصحيحة",
+    "text": "اختر الكلمة المضبوطة بشكل صحيح: كانَ القمرُ ..........",
+    "correctAnswer": "منيراً",
+    "tag": "khabar"
+  },
+  {
+    "id": 6,
+    "level": 2,
+    "levelName": "المستوى 2: اختيار الحركة الصحيحة",
+    "text": "اختر الاسم المضبوط بشكل صحيح: أمسى .......... متعباً.",
+    "correctAnswer": "المسافرُ",
+    "tag": "ism"
+  },
+  {
+    "id": 7,
+    "level": 2,
+    "levelName": "المستوى 2: اختيار الحركة الصحيحة",
+    "text": "اختر خبر «ظلّ» المناسب للمثنى: ظلَّ الصديقانِ ..........",
+    "correctAnswer": "متعاونَينِ",
+    "tag": "khabar"
+  },
+  {
+    "id": 8,
+    "level": 2,
+    "levelName": "المستوى 2: اختيار الحركة الصحيحة",
+    "text": "اختر خبر «أصبح» المناسب لجمع المذكر السالم: أصبحَ المهندسونَ ..........",
+    "correctAnswer": "بارعينَ",
+    "tag": "khabar"
+  },
+  {
+    "id": 9,
+    "level": 3,
+    "levelName": "المستوى 3: إدخال كان وأخواتها",
+    "text": "أدخل «أصبح» على الجملة: (السماءُ صافيةٌ) اختر الجملة الصحيحة بعد التغيير:",
+    "correctAnswer": "أصبحتِ السماءُ صافيةً",
+    "tag": "khabar"
+  },
+  {
+    "id": 10,
+    "level": 3,
+    "levelName": "المستوى 3: إدخال كان وأخواتها",
+    "text": "أدخل «صار» على الجملة: (المجتهدون فائزون) اختر الجملة الصحيحة بعد التغيير:",
+    "correctAnswer": "صارَ المجتهدون فائزين",
+    "tag": "khabar"
+  },
+  {
+    "id": 11,
+    "level": 3,
+    "levelName": "المستوى 3: إدخال كان وأخواتها",
+    "text": "أدخل «باتت» على الجملة: (الطالباتُ مستعداتٌ) اختر الجملة الصحيحة بعد التغيير:",
+    "correctAnswer": "باتتِ الطالباتُ مستعداتٍ",
+    "tag": "khabar"
+  },
+  {
+    "id": 12,
+    "level": 3,
+    "levelName": "المستوى 3: إدخال كان وأخواتها",
+    "text": "احذف «كان» من الجملة: (كانَ الكتابانِ مفيدَينِ) كيف تعود الجملة الاسمية؟",
+    "correctAnswer": "الكتابانِ مفيدانِ",
+    "tag": "ism"
+  },
+  {
+    "id": 13,
+    "level": 4,
+    "levelName": "المستوى 4: الإعراب المتقدم",
+    "text": "ما إعراب كلمة (نشيطاً) في جملة: أصبحَ العاملُ نشيطاً؟ اختر الإعراب الأدق:",
+    "correctAnswer": "خبر أصبح منصوب بالفتحة",
+    "tag": "khabar"
+  },
+  {
+    "id": 14,
+    "level": 4,
+    "levelName": "المستوى 4: الإعراب المتقدم",
+    "text": "ما علامة نصب الخبر في جملة: كانتِ الأمهاتُ رحيماتٍ؟ اختر العلامة الصحيحة:",
+    "correctAnswer": "الكسرة نيابة عن الفتحة",
+    "tag": "khabar"
+  },
+  {
+    "id": 15,
+    "level": 4,
+    "levelName": "المستوى 4: الإعراب المتقدم",
+    "text": "ما علامة رفع الاسم في جملة: باتَ الحارسانِ ساهرَينِ؟ اختر العلامة الصحيحة:",
+    "correctAnswer": "الألف لأنه مثنى",
+    "tag": "ism"
+  },
+  {
+    "id": 16,
+    "level": 4,
+    "levelName": "المستوى 4: الإعراب المتقدم",
+    "text": "اكتشف الجملة الصحيحة نحوياً من بين الجمل الآتية: اختر الجملة الخالية من الأخطاء:",
+    "correctAnswer": "ليسَ المتفوقون مهملين",
+    "tag": "khabar"
+  }
+];
+
+    // 2. توليد بيانات تجريبية واقعية لـ 12 طالباً من الصف الأول المتوسط
+    function generateDemoData() {
+      const studentsSeed = [
+        { name: "عبدالله بن فهد الشمري", code: "ST-101", className: "أول متوسط أ", attempt: 1, durationSec: 340, date: "2026-12-05 09:15", wrongIds: [] },
+        { name: "محمد بن سعود القحطاني", code: "ST-102", className: "أول متوسط أ", attempt: 1, durationSec: 410, date: "2026-12-05 09:22", wrongIds: [7] },
+        { name: "سارة بنت خالد العنزي", code: "ST-103", className: "أول متوسط أ", attempt: 1, durationSec: 295, date: "2026-12-05 09:30", wrongIds: [] },
+        { name: "فيصل بن ناصر الدوسري", code: "ST-104", className: "أول متوسط ب", attempt: 2, durationSec: 520, date: "2026-12-05 09:42", wrongIds: [7, 14, 15] },
+        { name: "نورة بنت عبدالعزيز العتيبي", code: "ST-105", className: "أول متوسط ب", attempt: 1, durationSec: 365, date: "2026-12-05 10:05", wrongIds: [15] },
+        { name: "تركي بن بندر الحربي", code: "ST-106", className: "أول متوسط ب", attempt: 1, durationSec: 610, date: "2026-12-05 10:18", wrongIds: [6, 7, 9, 14, 15, 16] },
+        { name: "ريان بن ماجد الزهراني", code: "ST-107", className: "أول متوسط ج", attempt: 1, durationSec: 380, date: "2026-12-05 10:25", wrongIds: [7, 15] },
+        { name: "لمى بنت إبراهيم الغامدي", code: "ST-108", className: "أول متوسط ج", attempt: 1, durationSec: 310, date: "2026-12-05 10:40", wrongIds: [14] },
+        { name: "يوسف بن طارق السبيعي", code: "ST-109", className: "أول متوسط أ", attempt: 3, durationSec: 690, date: "2026-12-05 10:55", wrongIds: [5, 7, 8, 10, 12, 14, 15] },
+        { name: "جود بنت سلطان المالكي", code: "ST-110", className: "أول متوسط ج", attempt: 1, durationSec: 330, date: "2026-12-05 11:08", wrongIds: [] },
+        { name: "عمر بن وليد الشهري", code: "ST-111", className: "أول متوسط ب", attempt: 2, durationSec: 470, date: "2026-12-05 11:20", wrongIds: [7, 8, 15, 16] },
+        { name: "هند بنت سلمان الرويلي", code: "ST-112", className: "أول متوسط أ", attempt: 1, durationSec: 350, date: "2026-12-05 11:35", wrongIds: [16] }
+      ];
+
+      // خريطة إجابات خاطئة واقعية شائعة لدى طلاب أول متوسط
+      const commonWrongMap = {
+        5: "غزيرٌ (بالضمة)",
+        6: "العاملينَ (بالياء)",
+        7: "رحيماتٌ (بالضمة) / رحيماتَ",
+        8: "مستعدّانِ (بالألف)",
+        9: "صارَ المهندسانِ ماهرانِ",
+        10: "أمسى المسافرينَ عائدونَ",
+        12: "المتسابقونَ خاسرينَ",
+        14: "خبر ظلّ مجرور بالكسرة",
+        15: "كلمة «صادقاً» هي اسم كن",
+        16: "ضمير مستتر تقديره هم"
+      };
+
+      return studentsSeed.map((st, idx) => {
+        const answers = QUESTION_CATALOG.map(q => {
+          const isCorrect = !st.wrongIds.includes(q.id);
+          return {
+            questionId: q.id,
+            level: q.level,
+            levelName: q.levelName,
+            questionText: q.text,
+            studentAnswer: isCorrect ? q.correctAnswer : (commonWrongMap[q.id] || "إجابة غير صحيحة"),
+            correctAnswer: q.correctAnswer,
+            isCorrect: isCorrect,
+            tag: q.tag
+          };
+        });
+
+        const correctCount = answers.filter(a => a.isCorrect).length;
+        const score = correctCount * 10;
+        const percentage = Math.round((score / 160) * 100);
+
+        return {
+          id: `demo-${idx + 1}`,
+          studentName: st.name,
+          studentCode: st.code,
+          className: st.className,
+          attemptNumber: st.attempt,
+          score: score,
+          maxScore: 160,
+          percentage: percentage,
+          durationSec: st.durationSec,
+          submittedAt: st.date,
+          answers: answers
+        };
+      });
+    }
+
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const SB_DEFAULT_URL = "https://xrxhjntjvxnjobjxwkvi.supabase.co";
+    const SB_DEFAULT_KEY = "sb_publishable_RFb-MBUE-HyiUjMJmVEdQg_StMJn5pa";
+
+    // 3. إدارة الحالة العامة للوحة التحكم
+    let allAttempts = [];
+    let filteredAttempts = [];
+    let isLiveMode = false;
+    let supabaseClient = null;
+
+    // تنسيق الوقت من ثوانٍ إلى دقائق وثوانٍ
+    function formatDuration(sec) {
+      if (!sec || sec <= 0) return "—";
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m} د و ${s} ث`;
+    }
+
+    // شارة حالة الأداء حسب النسبة المئوية
+    function getPerformanceBadge(pct) {
+      if (pct >= 85) {
+        return {
+          label: "متفوق 🌟",
+          classes: "bg-emerald-100 text-emerald-900 border border-emerald-300"
+        };
+      } else if (pct >= 65) {
+        return {
+          label: "جيد 👍",
+          classes: "bg-blue-100 text-blue-900 border border-blue-300"
+        };
+      } else {
+        return {
+          label: "يحتاج دعم ⚠️",
+          classes: "bg-rose-100 text-rose-900 border border-rose-300"
+        };
+      }
+    }
+
+    // نظام إشعارات مدمج (Toast)
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-900 text-white border-emerald-700",
+        error: "bg-rose-900 text-white border-rose-700",
+        info: "bg-slate-900 text-white border-slate-700"
+      };
+      toast.className = `px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold animate-fade-up ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s";
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // 4. تطبيق الفلاتر والفرز وتحديث كل عناصر اللوحة
+    function applyFilters() {
+      const searchVal = document.getElementById("filter-search").value.trim().toLowerCase();
+      const classVal = document.getElementById("filter-class").value;
+      const statusVal = document.getElementById("filter-status").value;
+      const sortVal = document.getElementById("filter-sort").value;
+
+      filteredAttempts = allAttempts.filter(item => {
+        const matchesSearch =
+          !searchVal ||
+          item.studentName.toLowerCase().includes(searchVal) ||
+          item.studentCode.toLowerCase().includes(searchVal);
+
+        const matchesClass = classVal === "all" || item.className === classVal;
+
+        let matchesStatus = true;
+        if (statusVal === "excellent") matchesStatus = item.percentage >= 85;
+        else if (statusVal === "good") matchesStatus = item.percentage >= 65 && item.percentage < 85;
+        else if (statusVal === "support") matchesStatus = item.percentage < 65;
+
+        return matchesSearch && matchesClass && matchesStatus;
+      });
+
+      // الفرز
+      filteredAttempts.sort((a, b) => {
+        if (sortVal === "score-desc") return b.score - a.score;
+        if (sortVal === "score-asc") return a.score - b.score;
+        if (sortVal === "date-desc") return b.submittedAt.localeCompare(a.submittedAt);
+        if (sortVal === "name-asc") return a.studentName.localeCompare(b.studentName, "ar");
+        return 0;
+      });
+
+      renderKPIs();
+      renderAnalytics();
+      renderStudentsTable();
+    }
+
+    // 5. تحديث بطاقات الملخص الإحصائي (KPIs)
+    function renderKPIs() {
+      const total = filteredAttempts.length;
+      document.getElementById("kpi-total-students").textContent = total;
+      document.getElementById("kpi-total-attempts").textContent = `من أصل ${allAttempts.length} محاولة مسجلة`;
+
+      if (total === 0) {
+        document.getElementById("kpi-avg-pct").textContent = "0%";
+        document.getElementById("kpi-avg-score").textContent = "(0 / 160)";
+        document.getElementById("kpi-pass-rate").textContent = "نسبة الإتقان (≥ 65%): 0%";
+        document.getElementById("kpi-max-score").textContent = "0 / 160";
+        document.getElementById("kpi-top-student").textContent = "لا توجد بيانات مطابقة";
+        document.getElementById("kpi-hardest-q-accuracy").textContent = "—";
+        document.getElementById("kpi-hardest-q-label").textContent = "لا توجد إجابات للتحليل";
+        return;
+      }
+
+      const avgScore = Math.round(filteredAttempts.reduce((acc, s) => acc + s.score, 0) / total);
+      const avgPct = Math.round((avgScore / 160) * 100);
+      const passedCount = filteredAttempts.filter(s => s.percentage >= 65).length;
+      const passRate = Math.round((passedCount / total) * 100);
+
+      document.getElementById("kpi-avg-pct").textContent = `${avgPct}%`;
+      document.getElementById("kpi-avg-score").textContent = `(${avgScore} / 160)`;
+      document.getElementById("kpi-pass-rate").textContent = `نسبة الإتقان (≥ 65%): ${passRate}%`;
+
+      // أعلى درجة
+      const top = [...filteredAttempts].sort((a, b) => b.score - a.score)[0];
+      document.getElementById("kpi-max-score").textContent = `${top.score} / 160`;
+      document.getElementById("kpi-top-student").textContent = `الطالب/ة: ${top.studentName}`;
+
+      // السؤال الأكثر صعوبة
+      const qStats = calculateQuestionStats();
+      if (qStats.length > 0) {
+        const hardest = qStats[0];
+        document.getElementById("kpi-hardest-q-accuracy").textContent = `دقة ${hardest.accuracy}%`;
+        document.getElementById("kpi-hardest-q-label").textContent = `س${hardest.id}: ${hardest.text}`;
+      }
+    }
+
+    // حساب دقة كل سؤال وكل مستوى
+    function calculateQuestionStats() {
+      if (filteredAttempts.length === 0) return [];
+      return QUESTION_CATALOG.map(q => {
+        let totalAnswered = 0;
+        let correctAnswered = 0;
+        filteredAttempts.forEach(attempt => {
+          const ans = attempt.answers.find(a => a.questionId === q.id);
+          if (ans) {
+            totalAnswered++;
+            if (ans.isCorrect) correctAnswered++;
+          }
+        });
+        const accuracy = totalAnswered > 0 ? Math.round((correctAnswered / totalAnswered) * 100) : 0;
+        return {
+          ...q,
+          totalAnswered,
+          correctAnswered,
+          accuracy
+        };
+      }).sort((a, b) => a.accuracy - b.accuracy);
+    }
+
+    // 6. رسم تحليل المستويات والأسئلة الصعبة
+    function renderAnalytics() {
+      const levelsContainer = document.getElementById("levels-analytics-container");
+      const hardestContainer = document.getElementById("hardest-questions-list");
+
+      const levelMeta = [
+        { level: 1, title: "المستوى 1: التعرّف على الأركان", color: "bg-purple-600", light: "bg-purple-100 text-purple-800" },
+        { level: 2, title: "المستوى 2: اختيار الحركة الصحيحة", color: "bg-blue-600", light: "bg-blue-100 text-blue-800" },
+        { level: 3, title: "المستوى 3: إدخال كان وأخواتها", color: "bg-orange-500", light: "bg-orange-100 text-orange-800" },
+        { level: 4, title: "المستوى 4: الإعراب المتقدم", color: "bg-emerald-600", light: "bg-emerald-100 text-emerald-800" }
+      ];
+
+      levelsContainer.innerHTML = levelMeta.map(lm => {
+        let total = 0;
+        let correct = 0;
+        filteredAttempts.forEach(att => {
+          att.answers.filter(a => a.level === lm.level).forEach(a => {
+            total++;
+            if (a.isCorrect) correct++;
+          });
+        });
+        const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold mb-1.5">
+              <span class="text-slate-800">${lm.title}</span>
+              <span class="px-2.5 py-0.5 rounded-lg ${lm.light}">${pct}% دقة</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+              <div class="h-full ${lm.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const qStats = calculateQuestionStats().slice(0, 4);
+      if (qStats.length === 0) {
+        hardestContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">لا توجد بيانات لعرضها</p>`;
+        return;
+      }
+
+      hardestContainer.innerHTML = qStats.map(q => {
+        const tagBadge = {
+          nasikh: "bg-nasikh-light text-nasikh-dark",
+          ism: "bg-ism-light text-ism-dark",
+          khabar: "bg-khabar-light text-khabar-dark"
+        }[q.tag] || "bg-slate-100 text-slate-700";
+
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-slate-800 text-white">سؤال ${q.id}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${tagBadge}">${q.levelName.split(":")[0]}</span>
+              </div>
+              <p class="text-xs font-bold text-slate-800 truncate">${q.text}</p>
+            </div>
+            <div class="shrink-0 text-left">
+              <span class="inline-block px-2.5 py-1 rounded-xl text-xs font-black ${
+                q.accuracy < 60 ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"
+              }">
+                ${q.accuracy}%
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 7. رسم جدول الطلاب
+    function renderStudentsTable() {
+      const tbody = document.getElementById("students-table-body");
+      document.getElementById("table-count-label").textContent = `عرض ${filteredAttempts.length} من أصل ${allAttempts.length} طالب/محاولة`;
+
+      if (filteredAttempts.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 text-center text-slate-400 font-bold">
+              لا توجد نتائج مطابقة لخيارات البحث أو الفلترة الحالية.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filteredAttempts.map(st => {
+        const badge = getPerformanceBadge(st.percentage);
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3.5 px-4 font-extrabold text-slate-900">
+              ${esc(st.studentName)}
+            </td>
+            <td class="py-3.5 px-3">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-xs font-bold">${esc(st.studentCode)}</span>
+              <span class="text-xs text-slate-500 font-semibold mr-1">${esc(st.className)}</span>
+            </td>
+            <td class="py-3.5 px-3 text-center font-bold text-slate-700">
+              #${st.attemptNumber}
+            </td>
+            <td class="py-3.5 px-3 text-center">
+              <span class="font-black text-slate-900">${st.score}</span>
+              <span class="text-slate-400 text-xs">/ 160</span>
+              <span class="mr-1.5 px-2 py-0.5 rounded-lg bg-purple-50 text-purple-800 text-xs font-extrabold">${st.percentage}%</span>
+            </td>
+            <td class="py-3.5 px-3 text-center text-xs font-semibold text-slate-600">
+              ${formatDuration(st.durationSec)}
+            </td>
+            <td class="py-3.5 px-3 text-xs font-semibold text-slate-500" dir="ltr">
+              ${esc(st.submittedAt)}
+            </td>
+            <td class="py-3.5 px-3 text-center">
+              <span class="inline-block px-2.5 py-1 rounded-full text-xs font-extrabold ${badge.classes}">
+                ${badge.label}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <button onclick="openStudentModal('${esc(st.id)}')"
+                class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-purple-700 text-white text-xs font-extrabold shadow-sm transition">
+                عرض الإجابات التفصيلية
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // 8. نافذة تفاصيل إجابات الطالب
+    function openStudentModal(attemptId) {
+      const student = allAttempts.find(a => a.id === attemptId);
+      if (!student) return;
+
+      const badge = getPerformanceBadge(student.percentage);
+      const correctCount = student.answers.filter(a => a.isCorrect).length;
+
+      document.getElementById("modal-student-name").textContent = student.studentName;
+      const badgeEl = document.getElementById("modal-student-badge");
+      badgeEl.textContent = badge.label;
+      badgeEl.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${badge.classes}`;
+
+      document.getElementById("modal-student-meta").textContent =
+        `الرمز: ${student.studentCode}  •  الفصل: ${student.className}  •  المحاولة رقم #${student.attemptNumber}  •  تاريخ التسليم: ${student.submittedAt}`;
+
+      document.getElementById("modal-score-val").textContent = `${student.score} / 160 (${student.percentage}%)`;
+      document.getElementById("modal-correct-count").textContent = `${correctCount} من ${student.answers.length}`;
+      document.getElementById("modal-duration-val").textContent = formatDuration(student.durationSec);
+
+      // ربط زر تصدير CSV للطالب الفردي
+      document.getElementById("modal-export-single-btn").onclick = () => exportSingleStudentCSV(student);
+
+      const listEl = document.getElementById("modal-answers-list");
+      listEl.innerHTML = student.answers.map(ans => {
+        const tagInfo = {
+          nasikh: { label: "الفعل الناسخ", cls: "bg-nasikh-light text-nasikh-dark border-nasikh-border" },
+          ism: { label: "اسمها مرفوع", cls: "bg-ism-light text-ism-dark border-ism-border" },
+          khabar: { label: "خبرها منصوب", cls: "bg-khabar-light text-khabar-dark border-khabar-border" }
+        }[ans.tag] || { label: "قاعدة نحوية", cls: "bg-slate-100 text-slate-700 border-slate-200" };
+
+        return `
+          <div class="p-4 rounded-2xl bg-white border ${ans.isCorrect ? "border-emerald-200" : "border-rose-300 bg-rose-50/20"} shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-black">سؤال ${ans.questionId}</span>
+                <span class="text-xs font-bold text-slate-500">${esc(ans.levelName)}</span>
+                <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${tagInfo.cls}">${tagInfo.label}</span>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-black ${
+                ans.isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
+              }">
+                ${ans.isCorrect ? "✓ إجابة صحيحة (+10)" : "✗ إجابة خاطئة (0)"}
+              </span>
+            </div>
+
+            <p class="text-sm font-extrabold text-slate-800 mb-3">${esc(ans.questionText)}</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-xl ${ans.isCorrect ? "bg-emerald-50/70 border border-emerald-200" : "bg-rose-50 border border-rose-200"}">
+                <span class="font-bold text-slate-500 block mb-0.5">إجابة الطالب:</span>
+                <span class="font-extrabold ${ans.isCorrect ? "text-emerald-900" : "text-rose-900"}">${esc(ans.studentAnswer)}</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold text-slate-500 block mb-0.5">الإجابة النموذجية:</span>
+                <span class="font-extrabold text-slate-900">${esc(ans.correctAnswer)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("student-modal").classList.remove("hidden");
+    }
+
+    function closeStudentModal() {
+      document.getElementById("student-modal").classList.add("hidden");
+    }
+
+    // 9. تصدير البيانات إلى CSV متوافق مع Excel (UTF-8 BOM)
+    function downloadCSVFile(filename, rows) {
+      const csvContent = rows
+        .map(row =>
+          row
+            .map(cell => {
+              const str = String(cell ?? "").replace(/"/g, '""');
+              return `"${str}"`;
+            })
+            .join(",")
+        )
+        .join("\r\n");
+
+      // إضافة BOM (\uFEFF) لضمان ظهور الحروف العربية بشكل سليم في Excel
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSummaryCSV() {
+      if (filteredAttempts.length === 0) {
+        showToast("لا توجد بيانات لتصديرها حالياً.", "error");
+        return;
+      }
+
+      const headers = [
+        "اسم الطالب",
+        "رمز الطالب",
+        "الفصل",
+        "رقم المحاولة",
+        "الدرجة المحققة",
+        "الدرجة الكاملة",
+        "النسبة المئوية %",
+        "الوقت المستغرق (ثانية)",
+        "تاريخ التسليم",
+        "التقييم العام"
+      ];
+
+      const rows = filteredAttempts.map(st => [
+        st.studentName,
+        st.studentCode,
+        st.className,
+        st.attemptNumber,
+        st.score,
+        st.maxScore,
+        `${st.percentage}%`,
+        st.durationSec,
+        st.submittedAt,
+        st.percentage >= 85 ? "متفوق" : st.percentage >= 65 ? "جيد" : "يحتاج دعم"
+      ]);
+
+      const today = new Date().toISOString().slice(0, 10);
+      downloadCSVFile(`ملخص_درجات_كان_واخواتها_${today}.csv`, [headers, ...rows]);
+      showToast("تم تصدير ملخص الدرجات بنجاح (CSV)!", "success");
+    }
+
+    function exportDetailedCSV() {
+      if (filteredAttempts.length === 0) {
+        showToast("لا توجد بيانات لتصديرها حالياً.", "error");
+        return;
+      }
+
+      const headers = [
+        "اسم الطالب",
+        "رمز الطالب",
+        "الفصل",
+        "رقم المحاولة",
+        "رقم السؤال",
+        "المستوى",
+        "نص السؤال",
+        "إجابة الطالب",
+        "الإجابة الصحيحة",
+        "النتيجة"
+      ];
+
+      const rows = [];
+      filteredAttempts.forEach(st => {
+        st.answers.forEach(ans => {
+          rows.push([
+            st.studentName,
+            st.studentCode,
+            st.className,
+            st.attemptNumber,
+            ans.questionId,
+            ans.levelName,
+            ans.questionText,
+            ans.studentAnswer,
+            ans.correctAnswer,
+            ans.isCorrect ? "صحيحة" : "خاطئة"
+          ]);
+        });
+      });
+
+      const today = new Date().toISOString().slice(0, 10);
+      downloadCSVFile(`تفاصيل_اجابات_كان_واخواتها_${today}.csv`, [headers, ...rows]);
+      showToast("تم تصدير الإجابات التفصيلية لجميع الطلاب (CSV)!", "success");
+    }
+
+    function exportSingleStudentCSV(student) {
+      const headers = [
+        "اسم الطالب",
+        "رمز الطالب",
+        "الفصل",
+        "رقم السؤال",
+        "المستوى",
+        "نص السؤال",
+        "إجابة الطالب",
+        "الإجابة الصحيحة",
+        "النتيجة"
+      ];
+      const rows = student.answers.map(ans => [
+        student.studentName,
+        student.studentCode,
+        student.className,
+        ans.questionId,
+        ans.levelName,
+        ans.questionText,
+        ans.studentAnswer,
+        ans.correctAnswer,
+        ans.isCorrect ? "صحيحة" : "خاطئة"
+      ]);
+      downloadCSVFile(`تقرير_${student.studentName.replace(/\s+/g, "_")}.csv`, [headers, ...rows]);
+      showToast(`تم تصدير تقرير الطالب (${student.studentName}) بنجاح!`, "success");
+    }
+
+    // 10. الربط مع Supabase وجلب البيانات الحية
+    function toggleSupabaseDrawer() {
+      const modal = document.getElementById("supabase-modal");
+      modal.classList.toggle("hidden");
+
+      // استرجاع الإعدادات المحفوظة إن وجدت
+      document.getElementById("sb-url-input").value = localStorage.getItem("kana_sb_url") || SB_DEFAULT_URL;
+      document.getElementById("sb-key-input").value = localStorage.getItem("kana_sb_key") || SB_DEFAULT_KEY;
+      document.getElementById("sb-email-input").value = localStorage.getItem("kana_sb_email") || "";
+    }
+
+    async function connectSupabase() {
+      const url = document.getElementById("sb-url-input").value.trim();
+      const key = document.getElementById("sb-key-input").value.trim();
+      const email = document.getElementById("sb-email-input").value.trim();
+      const password = document.getElementById("sb-pass-input").value;
+
+      if (!url || !key) {
+        showToast("يرجى إدخال رابط المشروع والمفتاح العام أولاً.", "error");
+        return;
+      }
+
+      try {
+        supabaseClient = window.supabase.createClient(url, key);
+
+        if (email && password) {
+          const { error: authError } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (authError) throw authError;
+        }
+
+        localStorage.setItem("kana_sb_url", url);
+        localStorage.setItem("kana_sb_key", key);
+        if (email) localStorage.setItem("kana_sb_email", email);
+
+        await fetchLiveSupabaseData();
+        toggleSupabaseDrawer();
+      } catch (err) {
+        console.error(err);
+        showToast(`تعذّر الاتصال بـ Supabase: ${err.message || "تحقق من البيانات"}`, "error");
+      }
+    }
+
+    async function fetchLiveSupabaseData() {
+      if (!supabaseClient) return;
+
+      const { data: attemptsData, error: attErr } = await supabaseClient
+        .from("student_attempts")
+        .select("*, student_answers(*)")
+        .order("created_at", { ascending: true });
+
+      if (attErr) throw attErr;
+
+      isLiveMode = true;
+      updateConnectionUI(true);
+
+      const attemptCounter = {};
+      allAttempts = (attemptsData || []).map((row, idx) => {
+        const rawAnswers = row.student_answers || [];
+        const mappedAnswers = QUESTION_CATALOG.map(q => {
+          const found = rawAnswers.find(a => Number(a.question_num ?? a.question_id) === q.id);
+          return {
+            questionId: q.id,
+            level: q.level,
+            levelName: q.levelName,
+            questionText: found?.question_text || q.text,
+            studentAnswer: found ? found.student_answer : "لم يُجب",
+            correctAnswer: found?.correct_answer || q.correctAnswer,
+            isCorrect: found ? Boolean(found.is_correct) : false,
+            tag: q.tag
+          };
+        });
+
+        const score = Number(row.total_score ?? row.score ?? mappedAnswers.filter(a => a.isCorrect).length * 10);
+        const maxScore = Number(row.max_score ?? 160);
+        const percentage = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+
+        return {
+          id: row.id || `live-${idx}`,
+          studentName: row.student_name || "طالب غير مسمى",
+          studentCode: "—",
+          className: row.class_name || "—",
+          attemptNumber: (attemptCounter[(row.student_name||"")+"|"+(row.class_name||"")] = (attemptCounter[(row.student_name||"")+"|"+(row.class_name||"")]||0)+1),
+          score,
+          maxScore,
+          percentage,
+          durationSec: Number(row.duration_seconds || 0),
+          submittedAt: row.created_at ? new Date(row.created_at).toLocaleString("sv-SE").slice(0, 16) : "—",
+          answers: mappedAnswers
+        };
+      });
+
+      allAttempts.reverse();
+      applyFilters();
+      showToast(`تم جلب ${allAttempts.length} محاولة مباشرة من Supabase!`, "success");
+    }
+
+    function switchToDemoMode() {
+      isLiveMode = false;
+      supabaseClient = null;
+      localStorage.removeItem("kana_sb_url");
+      localStorage.removeItem("kana_sb_key");
+      if (!savedUrl) { toggleSupabaseDrawer(); }
+      allAttempts = generateDemoData();
+      updateConnectionUI(false);
+      applyFilters();
+      toggleSupabaseDrawer();
+      showToast("تم تفعيل وضع المعاينة التجريبي.", "info");
+    }
+
+    function updateConnectionUI(live) {
+      const badge = document.getElementById("connection-badge");
+      const desc = document.getElementById("mode-description");
+      if (live) {
+        badge.textContent = "متصل بـ Supabase (بيانات حية)";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300";
+        desc.innerHTML = `أنت متصل الآن بقاعدة بيانات <strong>Supabase</strong> وتستعرض النتائج الفعلية للطلاب في الوقت الحقيقي.`;
+      } else {
+        badge.textContent = "وضع المعاينة التجريبي";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300";
+        desc.innerHTML = `أنت تستعرض حالياً <strong>بيانات تجريبية لـ 12 طالباً</strong> من الصف الأول المتوسط لاختبار جميع مزايا التحليل والتصدير. يمكنك الربط بقاعدة <strong>Supabase</strong> في أي وقت من الزر العلوي.`;
+      }
+    }
+
+    async function refreshData() {
+      if (isLiveMode && supabaseClient) {
+        try {
+          await fetchLiveSupabaseData();
+        } catch (e) {
+          showToast("فشل تحديث البيانات من الخادم.", "error");
+        }
+      } else {
+        allAttempts = generateDemoData();
+        applyFilters();
+        showToast("تم تحديث بيانات المعاينة بنجاح.", "info");
+      }
+    }
+
+    // تهيئة اللوحة عند فتح الصفحة
+    window.onload = async function () {
+      const savedUrl = localStorage.getItem("kana_sb_url");
+      const savedKey = localStorage.getItem("kana_sb_key");
+
+      if (savedUrl && savedKey && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+          const { data: sess } = await supabaseClient.auth.getSession();
+          if (!sess.session) { showToast("سجّل الدخول بحساب المعلم لعرض النتائج.", "info"); toggleSupabaseDrawer(); throw new Error("no session"); }
+          await fetchLiveSupabaseData();
+          return;
+        } catch (e) {
+          console.warn("Falling back to demo mode:", e);
+        }
+      }
+
+      allAttempts = generateDemoData();
+      updateConnectionUI(false);
+      applyFilters();
+    };
+  </script>
+</body>
+</html>
