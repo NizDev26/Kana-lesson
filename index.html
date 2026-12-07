@@ -373,6 +373,7 @@
       margin: 10px 0;
     }
 
+    #questionArea, #resultArea { scroll-margin-top: 80px; }
     .opt-btn:disabled { cursor: default; }
     .opt-btn:focus-visible, .btn:focus-visible, .tab-btn:focus-visible, .name-box input:focus-visible {
       outline: 3px solid #a78bfa; outline-offset: 2px;
@@ -636,6 +637,7 @@
     $('levelBadge').textContent = q.levelName;
     $('scoreText').textContent = score;
     $('progressBar').style.width = ((currentIdx / questions.length) * 100) + '%';
+    if (currentIdx > 0) $('questionArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('qPrompt').textContent = `السؤال ${currentIdx + 1} من ${questions.length}: ${q.prompt}`;
     $('qSentence').textContent = q.sentence;
 
@@ -691,7 +693,8 @@
     const nextBtn = $('nextBtn');
     nextBtn.textContent = currentIdx === questions.length - 1 ? 'إنهاء وإرسال النتيجة للمعلم ✔' : 'السؤال التالي ⬅';
     nextBtn.style.display = 'inline-block';
-    nextBtn.focus();
+    nextBtn.focus({ preventScroll: true });
+    setTimeout(() => nextBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
   }
 
   function nextQuestion() {
@@ -706,6 +709,7 @@
     $('progressBar').style.width = '100%';
     $('questionArea').style.display = 'none';
     $('resultArea').style.display = 'block';
+    $('resultArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     const correctCount = recordedAnswers.filter((a) => a.is_correct).length;
     $('finalScore').textContent = score;
