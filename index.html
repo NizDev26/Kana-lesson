@@ -404,7 +404,6 @@
   <div class="card" id="loginCard">
     <h2 class="section-title">👤 اكتب اسمك للبدء وتسجيل درجاتك</h2>
     <div class="name-box">
-      <select id="studentClassSelect" style="padding:12px 14px;border-radius:12px;border:2px solid #cbd5e1;font-weight:700;font-size:1rem;background:#fff;"><option value="">اختر فصلك…</option><option>أول متوسط أ</option><option>أول متوسط ب</option><option>أول متوسط ج</option></select>
       <input type="text" id="studentNameInput" autocomplete="off" placeholder="اكتب اسمك الثلاثي هنا..." maxlength="60" />
       <button class="btn btn-primary" onclick="startSession()">ابدأ التعلّم والتمارين</button>
     </div>
@@ -608,8 +607,6 @@
       $('nameError').style.display = 'block';
       return;
     }
-    studentClass = $('studentClassSelect').value;
-    if (!studentClass) { $('nameError').textContent = 'يرجى اختيار الفصل.'; $('nameError').style.display = 'block'; return; }
     $('nameError').style.display = 'none';
     studentName = name;
     $('studentBadge').textContent = '👤 الطالب: ' + studentName;
@@ -748,13 +745,12 @@
         body: JSON.stringify({
           p_client_id: clientId,
           p_student_name: studentName,
-          p_class_name: studentClass,
           p_duration_seconds: Math.max(1, Math.round((Date.now() - startTime) / 1000)),
           p_answers: recordedAnswers
         })
       });
       if (!res.ok) throw new Error('rpc ' + res.status);
-      setStatus('#dcfce7', '#14532d', '✅ تم إرسال درجتك وتفاصيل إجاباتك إلى المعلم بنجاح!');
+      setStatus('#dcfce7', '#14532d', '✅ تم إرسال إجاباتك إلى المعلم بنجاح!');
     } catch (err) {
       setStatus('#fee2e2', '#7f1d1d', '❌ تعذّر الإرسال. تحقق من الإنترنت ثم اضغط «إعادة إرسال النتيجة».');
       retryBtn.style.display = 'inline-block';
